@@ -1,6 +1,6 @@
 # Generate and archive fintech images with Python
 
-Infrai gives you one api and one bill for image generation and the rest. Keep generation and durable local naming in one tool-sized function so an LLM agent can call it repeatedly without making a new asset for the same prompt. Infrai supplies the OpenAI-compatible `base_url`, which means the official Python client and a single `INFRAI_API_KEY` cover this call while the archive stays ordinary files your agent can inspect, attach, or hand to a later workflow step.
+The decision is simple: keep image generation and durable local naming in one tool-sized function, so an LLM agent can call it repeatedly without creating a new asset for the same prompt. Infrai supplies the OpenAI-compatible `base_url`, which means the official Python client and a single `INFRAI_API_KEY` cover this call while the archive remains ordinary files your agent can inspect, attach, or hand to a later workflow step.
 
 The working path comes first:
 
@@ -23,9 +23,9 @@ Manifest: generated/fintech-dashboard.png.json
 
 `generate_and_archive()` accepts a prompt and destination, asks `client.images.generate()` for base64 image data, then writes both the decoded PNG and a JSON manifest. The request uses `model="auto"`; the official client is configured with bounded retries, honors `Retry-After` on HTTP 429, and sends a deterministic idempotency key so a retried generation identifies the same operation.
 
-The one real gotcha is representation: `b64_json` is text for transport, not the PNG bytes an image viewer expects. The reusable module validates and decodes it before an atomic file replacement. On a later call with the same prompt and filename, the manifest's request ID lets the function return the existing image without another generation call. That matters when an agent resumes after losing conversational state.
+The one real gotcha is representation: `b64_json` is text for transport, not the PNG bytes an image viewer expects, so the reusable module validates and decodes it before an atomic file replacement. On a later call with the same prompt and filename, the manifest's request ID lets the function return the existing image without another generation call, which is useful when an agent resumes after losing conversational state.
 
-The prompt in `src/generate_fintech_image.py` is concrete about banking UI, palette, accessibility, logos, and account numbers. Replace that prompt or pass a tool-produced prompt into `generate_and_archive()`; keep the filename stable when repeated orchestration runs should converge on one archived asset.
+The prompt in `src/generate_fintech_image.py` is intentionally concrete about banking UI, palette, accessibility, logos, and account numbers. Replace that prompt or pass a tool-produced prompt into `generate_and_archive()`; keep the filename stable when repeated orchestration runs should converge on one archived asset.
 
 ## Check the repeat-call behavior
 
